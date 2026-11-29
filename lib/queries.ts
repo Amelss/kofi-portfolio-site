@@ -276,12 +276,12 @@ export async function getSocialConcepts(): Promise<SocialConcept[]> {
           category: f.category,
           layoutVariant: f.layoutVariant,
           intro: f.intro,
-          posts: Array.isArray(f.posts)
-            ? f.posts.map((p: any) => ({
-                image: mapAsset(p?.fields?.image ?? p?.image),
-                handle: p?.fields?.handle ?? p?.handle,
-                caption: p?.fields?.caption ?? p?.caption,
-                stats: p?.fields?.stats ?? p?.stats,
+          posts: Array.isArray(f.postEntries)
+            ? f.postEntries.map((p: any) => ({
+                image: mapAsset(p?.fields?.image),
+                handle: p?.fields?.handle,
+                caption: p?.fields?.caption,
+                stats: p?.fields?.stats,
               }))
             : [],
           externalLinks: f.externalLinks,
