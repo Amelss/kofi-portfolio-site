@@ -3,6 +3,8 @@ import Marquee from "@/components/Marquee";
 import Media from "@/components/Media";
 import { getCampaigns } from "@/lib/queries";
 
+export const revalidate = 60;
+
 const DISCIPLINES = [
   { index: "00 / About", label: "About Me", href: "/about" },
   { index: "01 / Campaigns", label: "Campaigns", href: "/campaigns" },

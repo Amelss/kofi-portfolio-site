@@ -19,6 +19,10 @@ const spaceGrotesk = Space_Grotesk({
   display: "swap",
 });
 
+// ISR: regenerate at most once per minute so published Contentful changes
+// appear on the live site without a manual redeploy.
+export const revalidate = 60;
+
 export const metadata: Metadata = {
   title: {
     default: `${SITE_NAME} — Multimedia Artist & Creative Director`,

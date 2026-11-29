@@ -5,6 +5,7 @@ import EmptyState from "@/components/EmptyState";
 import { getCampaigns } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Campaigns" };
+export const revalidate = 60;
 
 // Map cardSpan → column span for the asymmetric editorial grid (12-col).
 const SPAN: Record<string, string> = {

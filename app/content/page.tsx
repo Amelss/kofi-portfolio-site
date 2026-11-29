@@ -5,6 +5,7 @@ import EmptyState from "@/components/EmptyState";
 import { getContentProjects } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Content Creation" };
+export const revalidate = 60;
 
 export default async function ContentPage() {
   const projects = await getContentProjects();

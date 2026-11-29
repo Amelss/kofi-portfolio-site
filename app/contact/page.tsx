@@ -4,6 +4,7 @@ import ContactForm from "@/components/ContactForm";
 import { getSiteSettings } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Contact" };
+export const revalidate = 60;
 
 export default async function ContactPage() {
   const settings = await getSiteSettings();

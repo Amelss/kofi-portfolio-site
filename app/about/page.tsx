@@ -5,6 +5,7 @@ import Media from "@/components/Media";
 import { getAboutPage } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "About" };
+export const revalidate = 60;
 
 export default async function AboutPage() {
   const about = await getAboutPage();

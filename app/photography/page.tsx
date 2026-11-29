@@ -7,6 +7,7 @@ import { getPhotoSeries } from "@/lib/queries";
 import type { PhotoRatio } from "@/types/contentful";
 
 export const metadata: Metadata = { title: "Photography" };
+export const revalidate = 60;
 
 const RATIO_KEY: Record<PhotoRatio, string> = {
   "3:2": "32",

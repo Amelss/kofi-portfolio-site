@@ -5,6 +5,7 @@ import EmptyState from "@/components/EmptyState";
 import { getSocialConcepts } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Social Conception" };
+export const revalidate = 60;
 
 export default async function SocialPage() {
   const concepts = await getSocialConcepts();
