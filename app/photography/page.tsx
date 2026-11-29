@@ -3,7 +3,7 @@ import PageHeader from "@/components/PageHeader";
 import Marquee from "@/components/Marquee";
 import Media from "@/components/Media";
 import EmptyState from "@/components/EmptyState";
-import { getPhotoSeries } from "@/lib/queries";
+import { getPhotoSeries, getPage } from "@/lib/queries";
 import type { PhotoRatio } from "@/types/contentful";
 
 export const metadata: Metadata = { title: "Photography" };
@@ -17,16 +17,22 @@ const RATIO_KEY: Record<PhotoRatio, string> = {
 };
 
 export default async function PhotographyPage() {
-  const series = await getPhotoSeries();
+  const [page, series] = await Promise.all([
+    getPage("photography"),
+    getPhotoSeries(),
+  ]);
   const featured = series.find((s) => s.featured) ?? series[0];
   const rest = series.filter((s) => s !== featured);
 
   return (
     <>
       <PageHeader
-        index="Index / 04 — Photography"
-        title="Photography"
-        lead="Stills as their own discipline — portrait, editorial, fashion and documentary. The frame first: what's in it, what's left out, and the light that holds it together."
+        index={page?.eyebrow ?? "Index / 04 — Photography"}
+        title={page?.title ?? "Photography"}
+        lead={
+          page?.lead ??
+          "Stills as their own discipline — portrait, editorial, fashion and documentary. The frame first: what's in it, what's left out, and the light that holds it together."
+        }
       />
 
       {series.length === 0 ? (

@@ -135,3 +135,28 @@ export interface PhotoSeries {
   externalLinks?: ExternalLink[];
   order?: number;
 }
+
+export interface Stat {
+  value: string;
+  label: string;
+}
+
+export interface HomePage {
+  heroHeading: string;
+  heroHighlight?: string;
+  heroSubtitle?: string;
+  heroImage?: ImageAsset | null;
+  introEyebrow?: string;
+  introHeading?: string;
+  introLinkLabel?: string;
+  stats?: Stat[];
+}
+
+/** Editable page-level copy (keyed by slug) for the section pages. */
+export interface PageContent {
+  slug: string;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  heroImage?: ImageAsset | null;
+}

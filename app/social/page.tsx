@@ -2,24 +2,32 @@ import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import Media from "@/components/Media";
 import EmptyState from "@/components/EmptyState";
-import { getSocialConcepts } from "@/lib/queries";
+import { getSocialConcepts, getPage } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Social Conception" };
 export const revalidate = 60;
 
 export default async function SocialPage() {
-  const concepts = await getSocialConcepts();
+  const [page, concepts] = await Promise.all([
+    getPage("social"),
+    getSocialConcepts(),
+  ]);
 
   return (
     <>
       <PageHeader
-        index="Index / 03 — Social Conception"
+        index={page?.eyebrow ?? "Index / 03 — Social Conception"}
         title={
-          <>
-            Social, <span className="italic-serif accent">conceived</span>
-          </>
+          page?.title ?? (
+            <>
+              Social, <span className="italic-serif accent">conceived</span>
+            </>
+          )
         }
-        lead="Not a wall of screenshots — the thinking behind the feed. Each concept shows the idea, then the execution: how it lives as posts, stories and series."
+        lead={
+          page?.lead ??
+          "Not a wall of screenshots — the thinking behind the feed. Each concept shows the idea, then the execution: how it lives as posts, stories and series."
+        }
       />
 
       <section className="section-sm wrap space-y-20">

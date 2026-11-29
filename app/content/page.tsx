@@ -2,21 +2,27 @@ import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import Media from "@/components/Media";
 import EmptyState from "@/components/EmptyState";
-import { getContentProjects } from "@/lib/queries";
+import { getContentProjects, getPage } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Content Creation" };
 export const revalidate = 60;
 
 export default async function ContentPage() {
-  const projects = await getContentProjects();
+  const [page, projects] = await Promise.all([
+    getPage("content"),
+    getContentProjects(),
+  ]);
   const [feature, ...rest] = projects;
 
   return (
     <>
       <PageHeader
-        index="Index / 02 — Content Creation"
-        title="Content Creation"
-        lead="Episodic and short-form built for the platform it lives on — directed, shot and cut. Full edits are hosted externally and linked per project."
+        index={page?.eyebrow ?? "Index / 02 — Content Creation"}
+        title={page?.title ?? "Content Creation"}
+        lead={
+          page?.lead ??
+          "Episodic and short-form built for the platform it lives on — directed, shot and cut. Full edits are hosted externally and linked per project."
+        }
       />
 
       <section className="section-sm wrap">

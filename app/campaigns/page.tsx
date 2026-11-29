@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import Media from "@/components/Media";
 import EmptyState from "@/components/EmptyState";
-import { getCampaigns } from "@/lib/queries";
+import { getCampaigns, getPage } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Campaigns" };
 export const revalidate = 60;
@@ -15,14 +15,20 @@ const SPAN: Record<string, string> = {
 };
 
 export default async function CampaignsPage() {
-  const campaigns = await getCampaigns();
+  const [page, campaigns] = await Promise.all([
+    getPage("campaigns"),
+    getCampaigns(),
+  ]);
 
   return (
     <>
       <PageHeader
-        index="Index / 01 — Campaigns"
-        title="Campaigns"
-        lead="Brand platforms built end to end — concept, film, stills and out-of-home. Full films and extended edits are hosted externally and linked from each project."
+        index={page?.eyebrow ?? "Index / 01 — Campaigns"}
+        title={page?.title ?? "Campaigns"}
+        lead={
+          page?.lead ??
+          "Brand platforms built end to end — concept, film, stills and out-of-home. Full films and extended edits are hosted externally and linked from each project."
+        }
       />
 
       <section className="section-sm wrap">

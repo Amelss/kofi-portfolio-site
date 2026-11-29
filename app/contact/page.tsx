@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
 import PageHeader from "@/components/PageHeader";
 import ContactForm from "@/components/ContactForm";
-import { getSiteSettings } from "@/lib/queries";
+import { getSiteSettings, getPage } from "@/lib/queries";
 
 export const metadata: Metadata = { title: "Contact" };
 export const revalidate = 60;
 
 export default async function ContactPage() {
-  const settings = await getSiteSettings();
+  const [page, settings] = await Promise.all([
+    getPage("contact"),
+    getSiteSettings(),
+  ]);
 
   return (
     <>
       <PageHeader
-        index="Index / 05 — Contact"
-        title="Let's talk"
-        lead="Commissions, direction and collaborations. Tell me about the project — the shape of the idea is enough to start."
+        index={page?.eyebrow ?? "Index / 05 — Contact"}
+        title={page?.title ?? "Let's talk"}
+        lead={
+          page?.lead ??
+          "Commissions, direction and collaborations. Tell me about the project — the shape of the idea is enough to start."
+        }
       />
 
       <section className="section-sm wrap">

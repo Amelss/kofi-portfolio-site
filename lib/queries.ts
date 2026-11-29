@@ -3,7 +3,9 @@ import type {
   AboutPage,
   Campaign,
   ContentProject,
+  HomePage,
   ImageAsset,
+  PageContent,
   PhotoSeries,
   Photograph,
   SiteSettings,
@@ -17,6 +19,8 @@ import type {
  */
 export const CONTENT_TYPES = {
   siteSettings: "siteSettings",
+  homePage: "homePage",
+  page: "page",
   aboutPage: "aboutPage",
   campaign: "campaign",
   contentProject: "contentProject",
@@ -102,6 +106,60 @@ export async function getSiteSettings(): Promise<SiteSettings | null> {
         footerBlurb: f.footerBlurb,
         navigation: f.navigation,
       } satisfies SiteSettings;
+    },
+    null
+  );
+}
+
+export async function getHomePage(): Promise<HomePage | null> {
+  const client = getClient();
+  if (!client) return null;
+  return safe(
+    "getHomePage",
+    async () => {
+      const res = await client.getEntries({
+        content_type: CONTENT_TYPES.homePage,
+        limit: 1,
+        include: 2,
+      });
+      const f = res.items[0]?.fields as any;
+      if (!f) return null;
+      return {
+        heroHeading: f.heroHeading,
+        heroHighlight: f.heroHighlight,
+        heroSubtitle: f.heroSubtitle,
+        heroImage: mapAsset(f.heroImage),
+        introEyebrow: f.introEyebrow,
+        introHeading: f.introHeading,
+        introLinkLabel: f.introLinkLabel,
+        stats: Array.isArray(f.stats) ? f.stats : [],
+      } satisfies HomePage;
+    },
+    null
+  );
+}
+
+export async function getPage(slug: string): Promise<PageContent | null> {
+  const client = getClient();
+  if (!client) return null;
+  return safe(
+    `getPage(${slug})`,
+    async () => {
+      const res = await client.getEntries({
+        content_type: CONTENT_TYPES.page,
+        "fields.slug": slug,
+        include: 2,
+        limit: 1,
+      } as any);
+      const f = res.items[0]?.fields as any;
+      if (!f) return null;
+      return {
+        slug: f.slug,
+        eyebrow: f.eyebrow,
+        title: f.title,
+        lead: f.lead,
+        heroImage: mapAsset(f.heroImage),
+      } satisfies PageContent;
     },
     null
   );
