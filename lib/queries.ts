@@ -25,6 +25,22 @@ export const CONTENT_TYPES = {
   photograph: "photograph",
 } as const;
 
+/**
+ * Runs a Contentful fetch and never throws: on any error (missing content
+ * type, bad token, network) it logs a warning and returns `fallback`. This
+ * keeps `next build` from failing while the space is still being set up —
+ * pages just render their empty states.
+ */
+async function safe<T>(label: string, run: () => Promise<T>, fallback: T): Promise<T> {
+  try {
+    return await run();
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    console.warn(`[contentful] ${label} failed: ${message}`);
+    return fallback;
+  }
+}
+
 /* -------------------------------------------------------------------------- */
 /* mappers                                                                    */
 /* -------------------------------------------------------------------------- */
@@ -62,156 +78,192 @@ function mapPhotograph(entry: any): Photograph | null {
 }
 
 /* -------------------------------------------------------------------------- */
-/* queries — each returns a graceful fallback when Contentful isn't configured */
+/* queries — each returns a graceful fallback when Contentful isn't reachable  */
 /* -------------------------------------------------------------------------- */
 
 export async function getSiteSettings(): Promise<SiteSettings | null> {
   const client = getClient();
   if (!client) return null;
-  const res = await client.getEntries({
-    content_type: CONTENT_TYPES.siteSettings,
-    limit: 1,
-  });
-  const f = res.items[0]?.fields as any;
-  if (!f) return null;
-  return {
-    siteTitle: f.siteTitle,
-    tagline: f.tagline,
-    email: f.email,
-    locations: f.locations,
-    socialLinks: f.socialLinks,
-    footerBlurb: f.footerBlurb,
-    navigation: f.navigation,
-  };
+  return safe(
+    "getSiteSettings",
+    async () => {
+      const res = await client.getEntries({
+        content_type: CONTENT_TYPES.siteSettings,
+        limit: 1,
+      });
+      const f = res.items[0]?.fields as any;
+      if (!f) return null;
+      return {
+        siteTitle: f.siteTitle,
+        tagline: f.tagline,
+        email: f.email,
+        locations: f.locations,
+        socialLinks: f.socialLinks,
+        footerBlurb: f.footerBlurb,
+        navigation: f.navigation,
+      } satisfies SiteSettings;
+    },
+    null
+  );
 }
 
 export async function getAboutPage(): Promise<AboutPage | null> {
   const client = getClient();
   if (!client) return null;
-  const res = await client.getEntries({
-    content_type: CONTENT_TYPES.aboutPage,
-    limit: 1,
-    include: 3,
-  });
-  const f = res.items[0]?.fields as any;
-  if (!f) return null;
-  return {
-    displayName: f.displayName,
-    role: f.role,
-    introLead: f.introLead,
-    biography: f.biography ?? null,
-    portrait: mapAsset(f.portrait),
-    detailImages: mapAssets(f.detailImages),
-    approach: f.approach,
-    capabilities: f.capabilities,
-  };
+  return safe(
+    "getAboutPage",
+    async () => {
+      const res = await client.getEntries({
+        content_type: CONTENT_TYPES.aboutPage,
+        limit: 1,
+        include: 3,
+      });
+      const f = res.items[0]?.fields as any;
+      if (!f) return null;
+      return {
+        displayName: f.displayName,
+        role: f.role,
+        introLead: f.introLead,
+        biography: f.biography ?? null,
+        portrait: mapAsset(f.portrait),
+        detailImages: mapAssets(f.detailImages),
+        approach: f.approach,
+        capabilities: f.capabilities,
+      } satisfies AboutPage;
+    },
+    null
+  );
 }
 
 export async function getCampaigns(): Promise<Campaign[]> {
   const client = getClient();
   if (!client) return [];
-  const res = await client.getEntries({
-    content_type: CONTENT_TYPES.campaign,
-    order: ["fields.order"],
-    include: 2,
-  });
-  return res.items.map((item) => {
-    const f = item.fields as any;
-    return {
-      title: f.title,
-      slug: f.slug,
-      category: f.category,
-      year: f.year,
-      cardSpan: f.cardSpan,
-      shortDescription: f.shortDescription,
-      featuredImage: mapAsset(f.featuredImage),
-      gallery: mapAssets(f.gallery),
-      heroVideoUrl: f.heroVideoUrl,
-      brief: f.brief,
-      idea: f.idea ?? null,
-      externalLinks: f.externalLinks,
-      order: f.order,
-    } satisfies Campaign;
-  });
+  return safe(
+    "getCampaigns",
+    async () => {
+      const res = await client.getEntries({
+        content_type: CONTENT_TYPES.campaign,
+        order: ["fields.order"],
+        include: 2,
+      });
+      return res.items.map((item) => {
+        const f = item.fields as any;
+        return {
+          title: f.title,
+          slug: f.slug,
+          category: f.category,
+          year: f.year,
+          cardSpan: f.cardSpan,
+          shortDescription: f.shortDescription,
+          featuredImage: mapAsset(f.featuredImage),
+          gallery: mapAssets(f.gallery),
+          heroVideoUrl: f.heroVideoUrl,
+          brief: f.brief,
+          idea: f.idea ?? null,
+          externalLinks: f.externalLinks,
+          order: f.order,
+        } satisfies Campaign;
+      });
+    },
+    []
+  );
 }
 
 export async function getContentProjects(): Promise<ContentProject[]> {
   const client = getClient();
   if (!client) return [];
-  const res = await client.getEntries({
-    content_type: CONTENT_TYPES.contentProject,
-    order: ["fields.order"],
-    include: 2,
-  });
-  return res.items.map((item) => {
-    const f = item.fields as any;
-    return {
-      title: f.title,
-      slug: f.slug,
-      category: f.category,
-      year: f.year,
-      duration: f.duration,
-      description: f.description,
-      posterImage: mapAsset(f.posterImage),
-      videoUrl: f.videoUrl,
-      order: f.order,
-    } satisfies ContentProject;
-  });
+  return safe(
+    "getContentProjects",
+    async () => {
+      const res = await client.getEntries({
+        content_type: CONTENT_TYPES.contentProject,
+        order: ["fields.order"],
+        include: 2,
+      });
+      return res.items.map((item) => {
+        const f = item.fields as any;
+        return {
+          title: f.title,
+          slug: f.slug,
+          category: f.category,
+          year: f.year,
+          duration: f.duration,
+          description: f.description,
+          posterImage: mapAsset(f.posterImage),
+          videoUrl: f.videoUrl,
+          order: f.order,
+        } satisfies ContentProject;
+      });
+    },
+    []
+  );
 }
 
 export async function getSocialConcepts(): Promise<SocialConcept[]> {
   const client = getClient();
   if (!client) return [];
-  const res = await client.getEntries({
-    content_type: CONTENT_TYPES.socialConcept,
-    order: ["fields.order"],
-    include: 3,
-  });
-  return res.items.map((item) => {
-    const f = item.fields as any;
-    return {
-      title: f.title,
-      slug: f.slug,
-      category: f.category,
-      layoutVariant: f.layoutVariant,
-      intro: f.intro,
-      posts: Array.isArray(f.posts)
-        ? f.posts.map((p: any) => ({
-            image: mapAsset(p?.fields?.image ?? p?.image),
-            handle: p?.fields?.handle ?? p?.handle,
-            caption: p?.fields?.caption ?? p?.caption,
-            stats: p?.fields?.stats ?? p?.stats,
-          }))
-        : [],
-      externalLinks: f.externalLinks,
-      order: f.order,
-    } satisfies SocialConcept;
-  });
+  return safe(
+    "getSocialConcepts",
+    async () => {
+      const res = await client.getEntries({
+        content_type: CONTENT_TYPES.socialConcept,
+        order: ["fields.order"],
+        include: 3,
+      });
+      return res.items.map((item) => {
+        const f = item.fields as any;
+        return {
+          title: f.title,
+          slug: f.slug,
+          category: f.category,
+          layoutVariant: f.layoutVariant,
+          intro: f.intro,
+          posts: Array.isArray(f.posts)
+            ? f.posts.map((p: any) => ({
+                image: mapAsset(p?.fields?.image ?? p?.image),
+                handle: p?.fields?.handle ?? p?.handle,
+                caption: p?.fields?.caption ?? p?.caption,
+                stats: p?.fields?.stats ?? p?.stats,
+              }))
+            : [],
+          externalLinks: f.externalLinks,
+          order: f.order,
+        } satisfies SocialConcept;
+      });
+    },
+    []
+  );
 }
 
 export async function getPhotoSeries(): Promise<PhotoSeries[]> {
   const client = getClient();
   if (!client) return [];
-  const res = await client.getEntries({
-    content_type: CONTENT_TYPES.photoSeries,
-    order: ["fields.order"],
-    include: 3,
-  });
-  return res.items.map((item) => {
-    const f = item.fields as any;
-    return {
-      title: f.title,
-      slug: f.slug,
-      category: f.category,
-      year: f.year,
-      theme: f.theme,
-      intro: f.intro,
-      featured: f.featured,
-      gallery: Array.isArray(f.gallery)
-        ? (f.gallery.map(mapPhotograph).filter(Boolean) as Photograph[])
-        : [],
-      externalLinks: f.externalLinks,
-      order: f.order,
-    } satisfies PhotoSeries;
-  });
+  return safe(
+    "getPhotoSeries",
+    async () => {
+      const res = await client.getEntries({
+        content_type: CONTENT_TYPES.photoSeries,
+        order: ["fields.order"],
+        include: 3,
+      });
+      return res.items.map((item) => {
+        const f = item.fields as any;
+        return {
+          title: f.title,
+          slug: f.slug,
+          category: f.category,
+          year: f.year,
+          theme: f.theme,
+          intro: f.intro,
+          featured: f.featured,
+          gallery: Array.isArray(f.gallery)
+            ? (f.gallery.map(mapPhotograph).filter(Boolean) as Photograph[])
+            : [],
+          externalLinks: f.externalLinks,
+          order: f.order,
+        } satisfies PhotoSeries;
+      });
+    },
+    []
+  );
 }
