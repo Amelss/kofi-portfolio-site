@@ -31,8 +31,6 @@ export const CONTENT_TYPES = {
 
 // Raw Contentful entries are untyped here (no generated types yet), so we
 // read fields defensively and map into the domain types the UI consumes.
-/* eslint-disable @typescript-eslint/no-explicit-any */
-
 function mapAsset(asset: any): ImageAsset | null {
   const file = asset?.fields?.file;
   if (!file?.url) return null;
