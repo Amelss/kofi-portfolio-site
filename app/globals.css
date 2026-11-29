@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --maxw: 1400px;
+    --gutter: clamp(1.25rem, 4vw, 3rem);
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+  }
+
+  ::selection {
+    background: #e2502b;
+    color: #f2eee4;
+  }
+}
+
+@layer components {
+  /* layout */
+  .wrap {
+    width: 100%;
+    max-width: var(--maxw);
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+  .section {
+    padding-block: clamp(4rem, 10vw, 11rem);
+  }
+  .section-sm {
+    padding-block: clamp(3rem, 7vw, 7rem);
+  }
+
+  /* dark theme block */
+  .theme-dark {
+    @apply bg-ink text-paper;
+  }
+  .theme-dark .muted {
+    color: #b8b1a0;
+  }
+
+  /* type scale (fluid) */
+  .display-mega {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-weight: 500;
+    line-height: 0.92;
+    letter-spacing: -0.02em;
+    font-size: clamp(3rem, 12vw, 9rem);
+  }
+  .h1 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
+    font-size: clamp(2.4rem, 6vw, 5rem);
+  }
+  .h2 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-weight: 500;
+    line-height: 1.04;
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+  }
+  .h3 {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-weight: 500;
+    line-height: 1.1;
+    font-size: clamp(1.3rem, 2.4vw, 2rem);
+  }
+  .lead {
+    font-size: clamp(1.05rem, 1.6vw, 1.4rem);
+    line-height: 1.5;
+  }
+  .muted {
+    color: theme("colors.muted");
+    line-height: 1.6;
+  }
+  .eyebrow {
+    font-size: 0.75rem;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: theme("colors.muted");
+  }
+  .accent {
+    color: theme("colors.vermilion");
+  }
+  .italic-serif {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-style: italic;
+  }
+
+  /* label pill (14STROKE16-style) */
+  .pill {
+    display: inline-block;
+    background: theme("colors.ink");
+    color: theme("colors.paper");
+    font-weight: 600;
+    font-size: 0.8rem;
+    letter-spacing: 0.04em;
+    padding: 0.5rem 0.9rem;
+  }
+
+  /* marquee divider */
+  .marquee {
+    overflow: hidden;
+    border-block: 1px solid theme("colors.line");
+    padding-block: 1.1rem;
+  }
+  .marquee-track {
+    display: flex;
+    gap: 3rem;
+    width: max-content;
+    @apply animate-marquee;
+  }
+  .marquee-track span {
+    font-family: var(--font-fraunces), Georgia, serif;
+    font-size: clamp(1.4rem, 3vw, 2.4rem);
+    white-space: nowrap;
+    display: inline-flex;
+    align-items: center;
+    gap: 3rem;
+  }
+  .marquee-track span::after {
+    content: "✦";
+    color: theme("colors.vermilion");
+    font-size: 1rem;
+  }
+
+  /* media frame */
+  .media {
+    position: relative;
+    overflow: hidden;
+    background: theme("colors.bone");
+  }
+  .media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .marquee-track {
+      animation: none;
+    }
+    html {
+      scroll-behavior: auto;
+    }
+  }
+}
